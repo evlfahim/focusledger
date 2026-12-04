@@ -32,7 +32,7 @@ Obsidian plugin (and later VS Code extension): the core library is a standalone 
 - [x] 3. Implement local storage layer: read/write JSON and Markdown files under a .focusledger/ folder
 - [x] 4. Implement ICS calendar import that converts events into the unified model
 - [x] 5. Implement Markdown task import that parses checkboxes and due dates
-- [ ] 6. Implement note linking: tasks and events can reference note files by path
+- [x] 6. Implement note linking: tasks and events can reference note files by path
 - [ ] 7. Build the planner: merge events, tasks and notes into a single Today timeline
 - [ ] 8. Build the next-action engine: rank actions by due date, priority and linked notes, output one winner
 - [ ] 9. Build the proof-of-done flow: closing an action requires a proof entry stored as a local file

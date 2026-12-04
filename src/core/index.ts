@@ -3,4 +3,5 @@ export * from './model/types.js';
 export * from './model/schemas.js';
 export * from './storage/index.js';
 export * from './import/index.js';
+export * from './linking/index.js';
 export { validateEvent, validateTask, validateNote, validateAction, validateProof, formatErrors } from './model/validate.js';
