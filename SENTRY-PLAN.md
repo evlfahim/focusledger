@@ -37,7 +37,7 @@ Obsidian plugin (and later VS Code extension): the core library is a standalone 
 - [x] 8. Build the next-action engine: rank actions by due date, priority and linked notes, output one winner
 - [x] 9. Build the proof-of-done flow: closing an action requires a proof entry stored as a local file
 - [x] 10. Build the one-page Today renderer: generate a single HTML/Markdown page from the plan
-- [ ] 11. Build the CLI: focusledger today, focusledger next, focusledger done <id> --proof <text>
+- [x] 11. Build the CLI: focusledger today, focusledger next, focusledger done <id> --proof <text>
 - [ ] 12. Build the local web UI: serve the one-page Today view on localhost
 - [ ] 13. Add tests for planner, next-action engine and proof flow; run vitest
 - [ ] 14. Write README with how to run the CLI/UI and how to wrap the core as an Obsidian plugin
