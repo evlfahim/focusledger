@@ -4,6 +4,15 @@
   "description": "Local-first focus ledger: calendar, tasks and notes merged into a one-page Today plan with a single next action and proof of done.",
   "type": "module",
   "license": "MIT",
+  "main": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "engines": {
     "node": ">=18"
   },
