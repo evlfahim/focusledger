@@ -51,10 +51,14 @@ Global flags: `--dir <path>` (project root, default cwd), `--date <YYYY-MM-DD>`.
 ### Importing data
 
 ```ts
-import { importIcsFile, importMarkdownTasksFile } from 'focusledger';
+import { importIcsFile, importMarkdownTasksFile, importIcs, importMarkdownTasks } from 'focusledger';
 
-await importIcsFile(storage, 'calendar.ics');
-await importMarkdownTasksFile(storage, 'tasks.md');
+await importIcsFile('calendar.ics');
+await importMarkdownTasksFile('tasks.md');
+
+// or relative to a root dir:
+// await importIcs(rootDir, 'calendar.ics');
+// await importMarkdownTasks(rootDir, 'tasks.md');
 ```
 
 ## Local web UI
