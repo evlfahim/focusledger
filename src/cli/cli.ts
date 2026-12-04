@@ -5,6 +5,7 @@ import { renderToday } from '../core/render/render.js';
 import { pickNextAction } from '../core/next/next.js';
 import { buildPlan } from '../core/planner/planner.js';
 import { closeAction } from '../core/proof/proof.js';
+import { serve } from '../ui/server.js';
 
 const USAGE = `focusledger — local-first focus ledger
 
@@ -12,6 +13,7 @@ Usage:
   focusledger today [--date YYYY-MM-DD] [--html] [--ranking] [--dir <path>]
   focusledger next [--date YYYY-MM-DD] [--dir <path>]
   focusledger done <id> --proof <text> [--dir <path>]
+  focusledger serve [--dir <path>] [--port <n>]
 
 Options:
   --dir <path>   Project root containing .focusledger/ (default: cwd)
@@ -19,6 +21,7 @@ Options:
   --html         Print HTML instead of Markdown (today)
   --ranking      Include full ranking (today)
   --proof <text> Proof text (done)
+  --port <n>     Port for serve (default 4173)
   -h, --help     Show this help
 `;
 
@@ -90,6 +93,13 @@ async function main(): Promise<number> {
     process.stdout.write(`  kind: ${w.item.kind}  score: ${w.score}\n`);
     process.stdout.write(`  ${w.reasons.join('; ')}\n`);
     return 0;
+  }
+
+  if (cmd === 'serve') {
+    const port = flagString(flags, 'port');
+    await serve({ dir, port: port ? Number(port) : undefined });
+    return new Promise<number>(() => {}); // keep process alive
+
   }
 
   if (cmd === 'done') {

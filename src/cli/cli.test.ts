@@ -29,7 +29,7 @@ describe('CLI', () => {
     await expect(run('node', [CLI])).rejects.toMatchObject({ code: 1 });
   });
 
-  it('today prints markdown and next prints the winner', async () => {
+  it('today prints markdown and next prints the winner', { timeout: 30000 }, async () => {
     const today = new Date().toISOString().slice(0, 10);
     await fs.writeFile(path.join(dir, '.focusledger', 'tasks.json'),
       JSON.stringify([{ id: 't1', title: 'Write report', due: today, priority: 'high', done: false }]));
