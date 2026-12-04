@@ -41,3 +41,7 @@ Obsidian plugin (and later VS Code extension): the core library is a standalone 
 - [x] 12. Build the local web UI: serve the one-page Today view on localhost
 - [x] 13. Add tests for planner, next-action engine and proof flow; run vitest
 - [x] 14. Write README with how to run the CLI/UI and how to wrap the core as an Obsidian plugin
+- [ ] 15. Add main/exports/types to package.json so `import 'focusledger'` resolves to dist/
+- [ ] 16. Fix README import examples to match actual signatures (importIcsFile(filePath), importMarkdownTasksFile(filePath))
+- [ ] 17. Make Markdown task parser accept #high/#medium/#low (and document priority syntax)
+- [ ] 18. Validate `done <id>` against existing events/tasks and mark events/notes done or reject unknown ids
