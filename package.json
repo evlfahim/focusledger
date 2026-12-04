@@ -1,0 +1,22 @@
+{
+  "name": "focusledger",
+  "version": "0.1.0",
+  "description": "Local-first focus ledger: calendar, tasks and notes merged into a one-page Today plan with a single next action and proof of done.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
