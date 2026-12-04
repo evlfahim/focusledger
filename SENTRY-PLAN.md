@@ -28,7 +28,7 @@ Obsidian plugin (and later VS Code extension): the core library is a standalone 
 
 ## Steps
 - [x] 1. Set up npm project with TypeScript, vitest, and a src/core directory separate from src/ui
-- [ ] 2. Define data model: Event, Task, Note, Action, Proof types with JSON schema validation
+- [x] 2. Define data model: Event, Task, Note, Action, Proof types with JSON schema validation
 - [ ] 3. Implement local storage layer: read/write JSON and Markdown files under a .focusledger/ folder
 - [ ] 4. Implement ICS calendar import that converts events into the unified model
 - [ ] 5. Implement Markdown task import that parses checkboxes and due dates

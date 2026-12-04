@@ -1,0 +1,2 @@
+- 2026-12-05 03:29 Step 1 done: Set up npm project: package.json (type: module, scripts build/test/typecheck), tsconfig.json (strict, NodeNext, ES2022), vitest.config.ts, src/core/ (library entry + smoke test) and src/ui/ (placeholder README). Installed typescript, vitest, @types/node. Verified: tsc --noEmit passes, vitest run passes (1 test), tsc build emits dist/.
+- 2026-12-05 03:35 Step 2 done: data model — Event, Task, Note, Action, Proof TS types + JSON schemas (src/core/model/types.ts, schemas.ts), Ajv validators (validate.ts), 7 tests passing, typecheck clean.
