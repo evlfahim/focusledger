@@ -66,3 +66,24 @@ some text
     expect(a[0]!.id).toBe(b[0]!.id);
   });
 });
+
+describe('priority syntax', () => {
+  it('parses #high/#medium/#low/#urgent', () => {
+    expect(parseTaskLine('- [ ] Task A #high')!.priority).toBe('high');
+    expect(parseTaskLine('- [ ] Task B #medium')!.priority).toBe('medium');
+    expect(parseTaskLine('- [ ] Task C #low')!.priority).toBe('low');
+    expect(parseTaskLine('- [ ] Task D #urgent')!.priority).toBe('urgent');
+  });
+
+  it('strips #priority from title', () => {
+    const t = parseTaskLine('- [ ] Task A #high due: 2026-12-05');
+    expect(t!.title).toBe('Task A');
+    expect(t!.due).toBe('2026-12-05');
+  });
+
+  it('does not treat #42 as priority', () => {
+    const t = parseTaskLine('- [ ] Fix bug #42');
+    expect(t!.priority).toBeUndefined();
+    expect(t!.title).toContain('#42');
+  });
+});

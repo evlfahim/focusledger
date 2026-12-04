@@ -38,9 +38,9 @@ export function parseTaskLine(line: string, source?: string): Task | null {
     rest = rest.replace(dueMatch[0], ' ');
   }
 
-  // Extract priority: "!urgent", "!high", "!medium", "!low"
+  // Extract priority: "!urgent"/"#urgent", "!high"/"#high", "!medium"/"#medium", "!low"/"#low"
   let priority: Priority | undefined;
-  const pMatch = rest.match(/(?:^|\s)!(urgent|high|medium|low)\b/i);
+  const pMatch = rest.match(/(?:^|\s)[!#](urgent|high|medium|low)\b/i);
   if (pMatch) {
     priority = pMatch[1]!.toLowerCase() as Priority;
     rest = rest.replace(pMatch[0], ' ');

@@ -61,6 +61,19 @@ await importMarkdownTasksFile('tasks.md');
 // await importMarkdownTasks(rootDir, 'tasks.md');
 ```
 
+### Markdown task syntax
+
+```md
+- [ ] Write report due: 2026-12-10 #high [[notes/report]]
+- [x] Ship it !urgent
+```
+
+- Checkbox: `- [ ]` (open) / `- [x]` (done)
+- Due date: `due: YYYY-MM-DD`, `due YYYY-MM-DD`, or `@due(YYYY-MM-DD)`
+- Priority: `#high`, `#medium`, `#low`, `#urgent` (or `!high`, `!medium`, `!low`, `!urgent`)
+- Note links: `[[note-path]]`
+
+
 ## Local web UI
 
 ```sh
