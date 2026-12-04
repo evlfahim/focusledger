@@ -5,4 +5,5 @@ export * from './storage/index.js';
 export * from './import/index.js';
 export * from './linking/index.js';
 export * from './planner/index.js';
+export * from './next/index.js';
 export { validateEvent, validateTask, validateNote, validateAction, validateProof, formatErrors } from './model/validate.js';
