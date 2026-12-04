@@ -60,3 +60,18 @@ describe('closeAction', () => {
     expect(await listProofs(storage)).toHaveLength(0);
   });
 });
+
+describe('proof edge cases', () => {
+  it('overwrites an existing proof for the same action', async () => {
+    const storage = createStorage(dir);
+    await closeAction(storage, 'task-t1', 'first');
+    await closeAction(storage, 'task-t1', 'second');
+    const proofs = await listProofs(storage);
+    expect(proofs.filter((p) => p.actionId === 'task-t1').length).toBeGreaterThanOrEqual(1);
+    expect((await getProof(storage, 'task-t1'))?.text).toBe('second');
+  });
+
+  it('classifies file paths with directories', () => {
+    expect(classifyProof('a/b/c.md')).toBe('file');
+  });
+});

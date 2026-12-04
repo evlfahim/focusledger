@@ -69,3 +69,32 @@ describe('buildPlan', () => {
     expect(plan.items.filter((i) => i.kind === 'note')).toHaveLength(0);
   });
 });
+
+describe('buildPlan edge cases', () => {
+  it('excludes done tasks from actionable plan but keeps them in full plan', async () => {
+    const storage = createStorage(dir);
+    const tasks: Task[] = [
+      { id: 't1', title: 'Done', done: true, due: '2026-12-05' },
+      { id: 't2', title: 'Open', done: false, due: '2026-12-05' },
+    ];
+    const full = await buildPlan(storage, { date, tasks });
+    const actionable = await buildActionablePlan(storage, { date, tasks });
+    expect(full.items.filter((i) => i.kind === 'task')).toHaveLength(2);
+    expect(actionable.items.filter((i) => i.kind === 'task')).toHaveLength(1);
+    expect(actionable.items[0]!.title).toBe('Open');
+  });
+
+  it('includes multi-day events spanning the date', async () => {
+    const storage = createStorage(dir);
+    const events: Event[] = [{ id: 'e1', title: 'Span', start: '2026-12-04T09:00:00', end: '2026-12-06T17:00:00' }];
+    const plan = await buildPlan(storage, { date, events });
+    expect(plan.items.some((i) => i.title === 'Span')).toBe(true);
+  });
+
+  it('skips linked notes that do not exist', async () => {
+    const storage = createStorage(dir);
+    const tasks: Task[] = [{ id: 't1', title: 'T', done: false, due: '2026-12-05', notePaths: ['missing.md'] }];
+    const plan = await buildPlan(storage, { date, tasks, notes: [] });
+    expect(plan.items.filter((i) => i.kind === 'note')).toHaveLength(0);
+  });
+});

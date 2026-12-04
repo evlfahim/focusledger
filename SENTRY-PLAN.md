@@ -39,5 +39,5 @@ Obsidian plugin (and later VS Code extension): the core library is a standalone 
 - [x] 10. Build the one-page Today renderer: generate a single HTML/Markdown page from the plan
 - [x] 11. Build the CLI: focusledger today, focusledger next, focusledger done <id> --proof <text>
 - [x] 12. Build the local web UI: serve the one-page Today view on localhost
-- [ ] 13. Add tests for planner, next-action engine and proof flow; run vitest
+- [x] 13. Add tests for planner, next-action engine and proof flow; run vitest
 - [ ] 14. Write README with how to run the CLI/UI and how to wrap the core as an Obsidian plugin

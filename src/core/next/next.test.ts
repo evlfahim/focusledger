@@ -74,3 +74,23 @@ describe('nextAction (storage)', () => {
     expect(result.winner?.item.title).toBe('Overdue');
   });
 });
+
+describe('next-action edge cases', () => {
+  it('ranks events over notes and excludes done items from ranking', () => {
+    const items: TimelineItem[] = [
+      item({ kind: 'event', id: 'e1', title: 'Event', start: '2026-12-05T09:00:00' }),
+      item({ kind: 'note', id: 'n1', title: 'Note' }),
+      item({ kind: 'task', id: 't1', title: 'Done', done: true, due: '2026-12-01', priority: 'urgent' }),
+    ];
+    const ranking = rankActions(items, today);
+    expect(ranking.every((r) => !r.item.done)).toBe(true);
+    expect(ranking.every((r) => r.item.kind !== 'note')).toBe(true);
+    expect(ranking[0]!.item.kind).toBe('event');
+  });
+
+  it('caps overdue bonus at 80 points', () => {
+    const r = scoreAction(item({ kind: 'task', due: '2026-11-01', priority: 'low' }), today);
+    // low 10 + capped overdue 80 + task 5 = 95
+    expect(r.score).toBe(95);
+  });
+});
