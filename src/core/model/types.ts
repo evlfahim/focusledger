@@ -10,6 +10,7 @@ export interface Event {
   notes?: string;
   notePaths?: string[];
   source?: string;
+  done?: boolean;
 }
 
 export interface Task {
@@ -29,6 +30,7 @@ export interface Note {
   body: string;
   tags?: string[];
   links?: string[]; // paths to other notes
+  done?: boolean;
 }
 
 export interface Action {

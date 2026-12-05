@@ -113,9 +113,14 @@ async function main(): Promise<number> {
       process.stderr.write('Error: done requires --proof <text>\n');
       return 2;
     }
-    const p = await closeAction(storage, id, proof);
-    process.stdout.write(`Done: ${id} (proof ${p.kind}, id ${p.id})\n`);
-    return 0;
+    try {
+      const p = await closeAction(storage, id, proof);
+      process.stdout.write(`Done: ${id} (proof ${p.kind}, id ${p.id})\n`);
+      return 0;
+    } catch (err: any) {
+      process.stderr.write(`Error: ${err?.message ?? err}\n`);
+      return 2;
+    }
   }
 
   process.stderr.write(`Unknown command: ${cmd}\n\n${USAGE}`);

@@ -66,6 +66,7 @@ export function createStorage(rootDir: string): Storage {
   function parseNoteFile(relPath: string, raw: string): Note {
     let title = '';
     let tags: string[] | undefined;
+    let done: boolean | undefined;
     let body = raw;
     const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
     if (fm) {
@@ -76,6 +77,10 @@ export function createStorage(rootDir: string): Storage {
         if (!m || m[1] === undefined || m[2] === undefined) continue;
         const key = m[1]!; const value = m[2]!;
         if (key === 'title') title = value.trim().replace(/^["']|["']$/g, '');
+        if (key === 'done') {
+          const v = value.trim().toLowerCase();
+          done = v === 'true' || v === 'yes' || v === '1';
+        }
         if (key === 'tags') {
           const v = value.trim();
           tags = v.startsWith('[')
@@ -90,7 +95,7 @@ export function createStorage(rootDir: string): Storage {
     }
     const links = [...body.matchAll(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]+)?\]\]/g)].map((m) => (m[1] ?? '').trim()).filter(Boolean);
     const id = relPath.replace(/\.md$/, '');
-    return { id, path: relPath, title, body: body.trim(), tags, links: links.length ? links : undefined };
+    return { id, path: relPath, title, body: body.trim(), tags, links: links.length ? links : undefined, done };
   }
 
   async function listNotes(): Promise<Note[]> {
@@ -129,6 +134,7 @@ export function createStorage(rootDir: string): Storage {
     await fs.mkdir(path.dirname(file), { recursive: true });
     const fm: string[] = ['---', `title: ${JSON.stringify(note.title)}`];
     if (note.tags?.length) fm.push(`tags: [${note.tags.map((t) => JSON.stringify(t)).join(', ')}]`);
+    if (note.done) fm.push('done: true');
     fm.push('---');
     const body = note.body.startsWith(`# ${note.title}`) ? note.body : `# ${note.title}\n\n${note.body}`;
     await fs.writeFile(file, fm.join('\n') + '\n' + body + '\n', 'utf8');

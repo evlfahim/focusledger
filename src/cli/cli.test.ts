@@ -50,3 +50,9 @@ describe('CLI', () => {
     expect(tasks[0].done).toBe(true);
   });
 });
+
+describe('CLI done validation', () => {
+  it('rejects unknown id with exit 2', async () => {
+    await expect(cli('done', 'nope', '--proof', 'x')).rejects.toMatchObject({ code: 2 });
+  });
+});

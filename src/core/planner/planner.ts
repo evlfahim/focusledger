@@ -82,7 +82,7 @@ export async function buildPlan(storage: Storage, opts: PlanOptions = {}): Promi
       start: e.start,
       end: e.end,
       allDay: e.allDay,
-      done: false,
+      done: e.done ?? false,
       notePaths: e.notePaths,
       sourceId: e.id,
     });
@@ -116,7 +116,7 @@ export async function buildPlan(storage: Storage, opts: PlanOptions = {}): Promi
         kind: 'note',
         id: `note-${n.id}`,
         title: n.title,
-        done: false,
+        done: n.done ?? false,
         notePaths: [n.path],
         sourceId: n.id,
       });

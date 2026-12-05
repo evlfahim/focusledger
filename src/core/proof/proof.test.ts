@@ -55,6 +55,7 @@ describe('closeAction', () => {
 
   it('deleteProof removes the file', async () => {
     const storage = createStorage(dir);
+    await storage.writeCollection('tasks', [{ id: 't1', title: 'X', done: false }]);
     const proof = await closeAction(storage, 'task-t1', 'done');
     await deleteProof(storage, proof.id);
     expect(await listProofs(storage)).toHaveLength(0);
@@ -64,6 +65,7 @@ describe('closeAction', () => {
 describe('proof edge cases', () => {
   it('overwrites an existing proof for the same action', async () => {
     const storage = createStorage(dir);
+    await storage.writeCollection('tasks', [{ id: 't1', title: 'X', done: false }]);
     await closeAction(storage, 'task-t1', 'first');
     await closeAction(storage, 'task-t1', 'second');
     const proofs = await listProofs(storage);
@@ -73,5 +75,37 @@ describe('proof edge cases', () => {
 
   it('classifies file paths with directories', () => {
     expect(classifyProof('a/b/c.md')).toBe('file');
+  });
+});
+
+describe('closeAction validation', () => {
+  it('rejects unknown ids', async () => {
+    const storage = createStorage(dir);
+    await expect(closeAction(storage, 'task-nope', 'done')).rejects.toThrow('Unknown action id');
+    await expect(closeAction(storage, 'nonexistent', 'done')).rejects.toThrow('Unknown action id');
+  });
+
+  it('marks events done', async () => {
+    const storage = createStorage(dir);
+    await storage.writeCollection('events', [{ id: 'e1', title: 'Standup', start: '2026-12-05T09:00:00Z' }]);
+    await closeAction(storage, 'event-e1', 'https://example.com/x');
+    const events = await storage.readCollection<any>('events');
+    expect(events[0].done).toBe(true);
+  });
+
+  it('marks notes done via frontmatter', async () => {
+    const storage = createStorage(dir);
+    await storage.writeNote({ id: 'n1', path: 'n1.md', title: 'Note', body: 'body' });
+    await closeAction(storage, 'note-n1', 'did it');
+    const note = await storage.readNote('n1.md');
+    expect(note?.done).toBe(true);
+  });
+
+  it('accepts bare source ids', async () => {
+    const storage = createStorage(dir);
+    await storage.writeCollection('tasks', [{ id: 't1', title: 'X', done: false }]);
+    await closeAction(storage, 't1', 'done');
+    const tasks = await storage.readCollection<any>('tasks');
+    expect(tasks[0].done).toBe(true);
   });
 });

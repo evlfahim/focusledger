@@ -43,6 +43,8 @@ focusledger today --ranking       # include full action ranking
 focusledger today --date 2026-12-06
 focusledger next                  # the single next action + score/reasons
 focusledger done <id> --proof "shipped in PR #42"   # close an action with proof
+
+`done` validates the id against events/tasks/notes (bare ids like `t1` and prefixed ids like `task-t1`, `event-e1`, `note-n1` all work). Unknown ids exit with code 2. Closing a task/event/note marks it done (events and notes persist via JSON/frontmatter).
 focusledger serve --port 4173     # local web UI
 ```
 

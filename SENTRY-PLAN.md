@@ -44,4 +44,4 @@ Obsidian plugin (and later VS Code extension): the core library is a standalone 
 - [x] 15. Add main/exports/types to package.json so `import 'focusledger'` resolves to dist/
 - [x] 16. Fix README import examples to match actual signatures (importIcsFile(filePath), importMarkdownTasksFile(filePath))
 - [x] 17. Make Markdown task parser accept #high/#medium/#low (and document priority syntax)
-- [ ] 18. Validate `done <id>` against existing events/tasks and mark events/notes done or reject unknown ids
+- [x] 18. Validate `done <id>` against existing events/tasks and mark events/notes done or reject unknown ids

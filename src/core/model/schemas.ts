@@ -17,6 +17,7 @@ export const eventSchema = {
     notes: { type: 'string' },
     notePaths: { type: 'array', items: { type: 'string' } },
     source: { type: 'string' },
+    done: { type: 'boolean' },
   },
 } as const;
 
@@ -46,6 +47,7 @@ export const noteSchema = {
     body: { type: 'string' },
     tags: { type: 'array', items: { type: 'string' } },
     links: { type: 'array', items: { type: 'string' } },
+    done: { type: 'boolean' },
   },
 } as const;
 

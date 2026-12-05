@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Storage } from '../storage/storage.js';
-import type { Proof, Task } from '../model/types.js';
+import type { Event, Note, Proof, Task } from '../model/types.js';
 import { validateProof, formatErrors } from '../model/validate.js';
 
 export type ProofKind = 'file' | 'link' | 'sentence';
@@ -68,6 +68,21 @@ export async function closeAction(
   const trimmed = (text ?? '').trim();
   if (!trimmed) throw new Error('Proof text is required');
 
+  // Validate the action id against events/tasks/notes before recording.
+  const prefix = actionId.startsWith('event-') ? 'event-' : actionId.startsWith('task-') ? 'task-' : actionId.startsWith('note-') ? 'note-' : null;
+  const sourceId = prefix ? actionId.slice(prefix.length) : actionId;
+  const [events, tasks, notes] = await Promise.all([
+    storage.readCollection<Event>('events'),
+    storage.readCollection<Task>('tasks'),
+    storage.listNotes(),
+  ]);
+  const event = events.find((e) => e.id === sourceId);
+  const task = tasks.find((t) => t.id === sourceId);
+  const note = notes.find((n) => n.id === sourceId || n.path === sourceId);
+  if (!event && !task && !note) {
+    throw new Error(`Unknown action id: ${actionId}`);
+  }
+
   const proof: Proof = {
     id: randomUUID(),
     actionId,
@@ -86,16 +101,17 @@ export async function closeAction(
   await fs.rename(tmp, file);
 
   if (opts.markTaskDone !== false) {
-    const sourceId = actionId.startsWith('task-') ? actionId.slice('task-'.length) : actionId;
-    const tasks = await storage.readCollection<Task>('tasks');
-    let changed = false;
-    for (const t of tasks) {
-      if (t.id === sourceId && !t.done) {
-        t.done = true;
-        changed = true;
-      }
+    if (task && !task.done) {
+      task.done = true;
+      await storage.writeCollection('tasks', tasks);
     }
-    if (changed) await storage.writeCollection('tasks', tasks);
+    if (event && !event.done) {
+      event.done = true;
+      await storage.writeCollection('events', events);
+    }
+    if (note && !note.done) {
+      await storage.writeNote({ ...note, done: true });
+    }
   }
 
   return proof;
