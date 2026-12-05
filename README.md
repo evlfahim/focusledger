@@ -1,15 +1,36 @@
 # FocusLedger
 
-Local-first focus ledger: merges calendar, tasks and notes into a one-page **Today** plan that ends in a single **next action** with a **proof of done**. No account, no network — data lives in plain JSON/Markdown files under `.focusledger/`.
+**A local-first focus ledger that merges calendar, tasks and notes into a one-page Today plan that ends in a single next action with a proof of done.** No account, no network — everything lives in plain JSON/Markdown files under `.focusledger/`.
 
-## Why it's better than todo lists
+## Why FocusLedger?
 
-- Todo lists stop at a checklist; FocusLedger ends in **one** next action.
-- Calendar apps show events but never connect them to tasks or notes.
-- Note apps store context but don't drive execution.
-- Cloud-only planners require accounts and sync; FocusLedger is local-first.
+| | Todo lists | Calendar apps | Note apps | Cloud planners | **FocusLedger** |
+|---|---|---|---|---|---|
+| Ends in one next action | ✗ | ✗ | ✗ | ✗ | ✅ |
+| Merges calendar + tasks + notes | ✗ | ✗ | ✗ | partial | ✅ |
+| Proof of done | ✗ | ✗ | ✗ | ✗ | ✅ |
+| Local-first, no account | ✗ | ✗ | partial | ✗ | ✅ |
+| Rebuildable from source files | ✗ | ✗ | ✗ | ✗ | ✅ |
 
-## Install / build
+- **Todo lists** stop at a checklist — FocusLedger ends in **one** next action.
+- **Calendar apps** show events but never connect them to tasks or notes.
+- **Note apps** store context but don't drive execution.
+- **Cloud-only planners** require accounts and sync — FocusLedger is local-first.
+
+## Features
+
+- Local-first storage: plain JSON/Markdown files under `.focusledger/`
+- One-page Today view: events, tasks and linked notes merged into a single timeline
+- Next-action engine: ranks by due date, priority and linked notes, outputs one winner
+- Proof of done: closing an action requires a short evidence note (file, link or sentence)
+- Rebuildable plan: the Today page is generated from source files
+- Import/export: calendar (ICS), tasks (Markdown checklist), notes (Markdown)
+- CLI + local web UI, with the core as a separate UI-agnostic library
+- Obsidian plugin path: the core is a standalone npm package with zero UI dependencies
+
+## Install & run
+
+Requires Node >= 18.
 
 ```sh
 npm install
@@ -18,23 +39,7 @@ npm test           # vitest
 npm run typecheck  # tsc --noEmit
 ```
 
-Node >= 18 required.
-
-## Data layout
-
-Everything lives in a `.focusledger/` folder at the project root:
-
-```
-.focusledger/
-  events.json      # calendar events (unified model)
-  tasks.json       # tasks (unified model)
-  notes/           # Markdown notes
-  proofs/          # proof-of-done JSON files
-```
-
-## CLI
-
-After `npm run build`, the `focusledger` bin is available (or use `node dist/cli/cli.js`):
+### CLI
 
 ```sh
 focusledger today                 # Today plan as Markdown
@@ -42,13 +47,21 @@ focusledger today --html          # Today plan as self-contained HTML
 focusledger today --ranking       # include full action ranking
 focusledger today --date 2026-12-06
 focusledger next                  # the single next action + score/reasons
-focusledger done <id> --proof "shipped in PR #42"   # close an action with proof
-
-`done` validates the id against events/tasks/notes (bare ids like `t1` and prefixed ids like `task-t1`, `event-e1`, `note-n1` all work). Unknown ids exit with code 2. Closing a task/event/note marks it done (events and notes persist via JSON/frontmatter).
+focusledger done <id> --proof "shipped in PR #42"
 focusledger serve --port 4173     # local web UI
 ```
 
 Global flags: `--dir <path>` (project root, default cwd), `--date <YYYY-MM-DD>`.
+
+`done` validates the id against events/tasks/notes (bare ids like `t1` and prefixed ids like `task-t1`, `event-e1`, `note-n1` all work). Unknown ids exit with code 2. Closing a task/event/note marks it done (events and notes persist via JSON/frontmatter).
+
+### Web UI
+
+```sh
+npm run serve        # http://127.0.0.1:4173/
+```
+
+Endpoints: `GET /` (Today page), `GET /api/today`, `GET /api/next`, `GET /api/proofs`, `POST /api/done` (`{ "id": "<actionId>", "proof": "<text>" }`), `GET /healthz`.
 
 ### Importing data
 
@@ -75,29 +88,28 @@ await importMarkdownTasksFile('tasks.md');
 - Priority: `#high`, `#medium`, `#low`, `#urgent` (or `!high`, `!medium`, `!low`, `!urgent`)
 - Note links: `[[note-path]]`
 
+## Data layout
 
-## Local web UI
-
-```sh
-npm run serve        # http://127.0.0.1:4173/
 ```
-
-Endpoints: `GET /` (Today page), `GET /api/today`, `GET /api/next`, `GET /api/proofs`, `POST /api/done` (`{ "id": "<actionId>", "proof": "<text>" }`), `GET /healthz`.
+.focusledger/
+  events.json      # calendar events (unified model)
+  tasks.json       # tasks (unified model)
+  notes/           # Markdown notes
+  proofs/          # proof-of-done JSON files
+```
 
 ## Core library
 
 `src/core` is a UI-agnostic TypeScript library (zero UI dependencies). Public API is exported from the package root:
 
-- **Model**: `Event`, `Task`, `Note`, `Action`, `Proof` types + JSON-schema validation (`validateEvent`, `validateTask`, ...)
+- **Model**: `Event`, `Task`, `Note`, `Action`, `Proof` types + JSON-schema validation
 - **Storage**: `createStorage(rootDir)` — JSON/Markdown read/write under `.focusledger/`
 - **Import**: `parseIcs` / `importIcsFile`, `parseMarkdownTasks` / `importMarkdownTasksFile`
 - **Linking**: `resolveNoteRefs`, `linkTask`, `linkEvent`, `linkNote`
 - **Planner**: `buildPlan`, `buildActionablePlan` — merge events/tasks/notes into a Today timeline
-- **Next action**: `pickNextAction`, `rankActions`, `scoreAction` — rank by due date, priority, linked notes
-- **Proof**: `closeAction`, `listProofs`, `getProof`, `classifyProof` — closing an action requires a proof entry
-- **Render**: `renderMarkdown`, `renderHtml`, `renderToday` — one-page Today output
-
-Example:
+- **Next action**: `pickNextAction`, `rankActions`, `scoreAction`
+- **Proof**: `closeAction`, `listProofs`, `getProof`, `classifyProof`
+- **Render**: `renderMarkdown`, `renderHtml`, `renderToday`
 
 ```ts
 import { createStorage, renderToday, pickNextAction, closeAction } from 'focusledger';
@@ -108,7 +120,7 @@ const winner = await pickNextAction(storage);
 await closeAction(storage, winner.id, 'shipped in PR #42');
 ```
 
-## Wrapping the core as an Obsidian plugin
+## Becoming a plugin
 
 The core is a standalone npm package with zero UI dependencies, so an Obsidian plugin can import it directly and render the Today page inside Obsidian:
 
